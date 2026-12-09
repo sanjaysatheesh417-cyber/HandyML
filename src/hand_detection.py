@@ -3,12 +3,17 @@ import mediapipe as mp
 import time
 import csv
 import os
+import joblib
 
 PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(PROJECT_DIR, "data")
 DATA_FILE = os.path.join(DATA_DIR, "gestures.csv")
 os.makedirs(DATA_DIR, exist_ok=True)
 print("Saving samples to:", DATA_FILE)
+
+MODEL_FILE = os.path.join(PROJECT_DIR, "models", "gesture_model.pkl")
+saved_model = joblib.load(MODEL_FILE)
+model = saved_model["model"]
 
 if not os.path.exists(DATA_FILE):
     with open(DATA_FILE, 'w', newline="") as file:
@@ -94,6 +99,15 @@ with HandLandmarker.create_from_options(options) as landmarker:
         if result.hand_landmarks:
             for hand_landmarks in result.hand_landmarks:
                 draw_landmarks(frame, hand_landmarks)
+
+                features = [
+                    coordinate for landmark in hand_landmarks
+                    for coordinate in (landmark.x, landmark.y, landmark.z)
+                ]
+
+                gesture = model.predict([features])[0]
+
+                cv2.putText(frame, f"Gesture: {gesture}", (20, 80), cv2.FONT_HERSHEY_SIMPLEX, 1,(255, 0, 0),2)
 
             cv2.putText(frame, "Hand Detected!", (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 1, (0,255,0), 2)
 
