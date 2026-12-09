@@ -4,6 +4,7 @@ import time
 import csv
 import os
 import joblib
+from features import normalize_features
 
 PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(PROJECT_DIR, "data")
@@ -105,6 +106,8 @@ with HandLandmarker.create_from_options(options) as landmarker:
                     for coordinate in (landmark.x, landmark.y, landmark.z)
                 ]
 
+                features = normalize_features(features)
+                
                 gesture = model.predict([features])[0]
 
                 cv2.putText(frame, f"Gesture: {gesture}", (20, 80), cv2.FONT_HERSHEY_SIMPLEX, 1,(255, 0, 0),2)
