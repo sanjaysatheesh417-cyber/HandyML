@@ -1,6 +1,20 @@
 import cv2
 import mediapipe as mp
 import time
+import csv
+import os
+
+PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA_DIR = os.path.join(PROJECT_DIR, "data")
+DATA_FILE = os.path.join(DATA_DIR, "gestures.csv")
+os.makedirs(DATA_DIR, exist_ok=True)
+print("Saving samples to:", DATA_FILE)
+
+if not os.path.exists(DATA_FILE):
+    with open(DATA_FILE, 'w', newline="") as file:
+        writer = csv.writer(file)
+        columns = ["label"] + [f"{axis}{i}" for i in range(21) for axis in ("x","y","z")]
+        writer.writerow(columns)
 
 BaseOptions = mp.tasks.BaseOptions
 HandLandmarker = mp.tasks.vision.HandLandmarker
@@ -88,7 +102,22 @@ with HandLandmarker.create_from_options(options) as landmarker:
 
         cv2.imshow("MediaPipe Hand Detection", frame)
 
-        if cv2.waitKey(1) & 0xFF == ord('q'):
+        key = cv2.waitKey(1) & 0xFF
+
+        if key == ord("s") and result.hand_landmarks:
+            label = "open_palm"
+            landmarks = result.hand_landmarks[0]
+
+            row = [label]
+            for landmark in landmarks:
+                row.extend([landmark.x, landmark.y, landmark.z])
+
+            with open(DATA_FILE, 'a', newline="") as file:
+                csv.writer(file).writerow(row)
+
+            print(f"saved sample for {label}")
+
+        if key == ord("q"):
             break
 
 cap.release()
