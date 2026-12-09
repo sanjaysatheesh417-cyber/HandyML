@@ -119,7 +119,7 @@ with HandLandmarker.create_from_options(options) as landmarker:
         key = cv2.waitKey(1) & 0xFF
 
         if key == ord("s") and result.hand_landmarks:
-            label = "open_palm"
+            label = "thumbs_up"
             landmarks = result.hand_landmarks[0]
 
             row = [label]
