@@ -111,7 +111,16 @@ with HandLandmarker.create_from_options(options) as landmarker:
 
                 features = normalize_features(features)
                 
-                prediction = model.predict([features])[0]
+                probabilities = model.predict_proba([features])[0]
+                best_index = probabilities.argmax()
+                confidence = probabilities[best_index]
+
+                if confidence < 0.80:
+                    prediction = "uncertain"
+
+                else:
+                    prediction = model.classes_[best_index]
+
                 prediction_history.append(prediction)
                 gesture = Counter(prediction_history).most_common(1)[0][0]
 
