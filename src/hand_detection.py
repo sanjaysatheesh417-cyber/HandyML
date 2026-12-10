@@ -5,6 +5,7 @@ import csv
 import os
 import joblib
 from features import normalize_features
+from collections import Counter, deque
 
 PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(PROJECT_DIR, "data")
@@ -74,6 +75,8 @@ with HandLandmarker.create_from_options(options) as landmarker:
 
     previous_timestamp = -1
 
+    prediction_history = deque(maxlen=7)
+
     while True:
         ret, frame = cap.read()
 
@@ -108,13 +111,16 @@ with HandLandmarker.create_from_options(options) as landmarker:
 
                 features = normalize_features(features)
                 
-                gesture = model.predict([features])[0]
+                prediction = model.predict([features])[0]
+                prediction_history.append(prediction)
+                gesture = Counter(prediction_history).most_common(1)[0][0]
 
                 cv2.putText(frame, f"Gesture: {gesture}", (20, 80), cv2.FONT_HERSHEY_SIMPLEX, 1,(255, 0, 0),2)
 
             cv2.putText(frame, "Hand Detected!", (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 1, (0,255,0), 2)
 
         else:
+            prediction_history.clear()
             cv2.putText(frame, "No hand detected", (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 1, (0,0,255),2)
 
         cv2.imshow("MediaPipe Hand Detection", frame)
