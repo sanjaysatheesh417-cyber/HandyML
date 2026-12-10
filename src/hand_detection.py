@@ -115,7 +115,7 @@ with HandLandmarker.create_from_options(options) as landmarker:
                 best_index = probabilities.argmax()
                 confidence = probabilities[best_index]
 
-                if confidence < 0.80:
+                if confidence < 0.65:
                     prediction = "uncertain"
 
                 else:
@@ -137,7 +137,7 @@ with HandLandmarker.create_from_options(options) as landmarker:
         key = cv2.waitKey(1) & 0xFF
 
         if key == ord("s") and result.hand_landmarks:
-            label = "open_palm"
+            label = "others"
             landmarks = result.hand_landmarks[0]
 
             row = [label]
