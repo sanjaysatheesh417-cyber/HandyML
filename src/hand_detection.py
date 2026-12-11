@@ -16,6 +16,11 @@ print("Saving samples to:", DATA_FILE)
 MODEL_FILE = os.path.join(PROJECT_DIR, "models", "gesture_model.pkl")
 saved_model = joblib.load(MODEL_FILE)
 model = saved_model["model"]
+ACTIONS = {
+    "open_palm": "Pause",
+    "thumbs_up": "Confirm",
+    "fist": "Stop",
+}
 
 if not os.path.exists(DATA_FILE):
     with open(DATA_FILE, 'w', newline="") as file:
@@ -77,6 +82,7 @@ with HandLandmarker.create_from_options(options) as landmarker:
 
     prediction_history = deque(maxlen=7)
 
+    last_action_gesture = None
     while True:
         ret, frame = cap.read()
 
@@ -124,12 +130,22 @@ with HandLandmarker.create_from_options(options) as landmarker:
                 prediction_history.append(prediction)
                 gesture = Counter(prediction_history).most_common(1)[0][0]
 
+                action = ACTIONS.get(gesture, "No action")
+
+                if gesture != last_action_gesture:
+                    if action != "No action":
+                        print(f"Action triggered: {action}")
+
+                    last_action_gesture = gesture
+
                 cv2.putText(frame, f"Gesture: {gesture}", (20, 80), cv2.FONT_HERSHEY_SIMPLEX, 1,(255, 0, 0),2)
+                cv2.putText(frame, f"Action: {action}", (20, 120), cv2.FONT_HERSHEY_SIMPLEX, 1, (255, 0, 0), 2)
 
             cv2.putText(frame, "Hand Detected!", (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 1, (0,255,0), 2)
 
         else:
             prediction_history.clear()
+            last_action_gesture = None
             cv2.putText(frame, "No hand detected", (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 1, (0,0,255),2)
 
         cv2.imshow("MediaPipe Hand Detection", frame)
