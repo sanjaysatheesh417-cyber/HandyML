@@ -10,12 +10,32 @@ from features import normalize_features
 
 pygame.init()
 
+PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ASSETS_DIR = os.path.join(PROJECT_DIR, "assets")
+FRAME_WIDTH = 48
+FRAME_HEIGHT = 64
 WIDTH, HEIGHT = 800, 450
 GROUND_Y = 390
 PLAYER_STANDING_HEIGHT = 55
 PLAYER_DUCKING_HEIGHT = 30
 
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
+sheet_path = os.path.join(ASSETS_DIR, "obstacle_sheet.png")
+obstacle_sheet = pygame.image.load(sheet_path).convert_alpha()
+
+def crop_obstacle(x, y, width, height):
+    return obstacle_sheet.subsurface(pygame.Rect(x, y, width, height).copy())
+
+scarecrow_img = crop_obstacle(700, 220, 75, 105)
+crate_img = crop_obstacle(40, 18, 50, 48)
+hay_img = crop_obstacle(188, 250, 70, 42)
+bush_img = crop_obstacle(350, 575, 100, 40)
+
+pygame.image.save(scarecrow_img, os.path.join(ASSETS_DIR, "_preview_scarecrow.png"))
+pygame.image.save(crate_img, os.path.join(ASSETS_DIR, "_preview_crate.png"))
+pygame.image.save(hay_img, os.path.join(ASSETS_DIR, "_preview_hay.png"))
+pygame.image.save(bush_img, os.path.join(ASSETS_DIR, "_preview_bush.png"))
+
 pygame.display.set_caption("Gesture Runner")
 clock = pygame.time.Clock()
 font = pygame.font.Font(None, 36)
@@ -30,7 +50,17 @@ spawn_delay = 1.3
 score = 0.0
 game_over = False
 
-PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+def load_sprite_strip(filename):
+    path = os.path.join(ASSETS_DIR, filename)
+    sheet = pygame.image.load(path).convert_alpha()
+
+    return [sheet.subsurface(pygame.Rect(x, 0, FRAME_WIDTH, FRAME_HEIGHT)).copy()
+            for x in range(0, sheet.get_width(), FRAME_WIDTH)]
+
+run_frames = load_sprite_strip("walk_Right_Down.png")
+jump_frames = load_sprite_strip("Jump_Right_Down.png")
+dash_frames = load_sprite_strip("Dash_Right_Down.png")
+
 MODEL_FILE = os.path.join(PROJECT_DIR, "models", "gesture_model.pkl")
 MODEL_ASSET = os.path.join(PROJECT_DIR, "models", "mediapipe", "hand_landmarker.task")
 
@@ -57,9 +87,11 @@ current_gesture = "none"
 last_gesture = "none"
 
 running = True
+animation_time = 0.0
 
 while running:
     dt = min(clock.tick(60)/1000, 0.05)
+    animation_time += dt
 
     ret, frame = cap.read()
 
@@ -156,7 +188,27 @@ while running:
 
     screen.fill((235, 245, 255))
     pygame.draw.line(screen, (40, 40, 40), (0, GROUND_Y), (WIDTH, GROUND_Y), 3)
-    pygame.draw.rect(screen, (40, 100, 220), player)
+    if player.height == PLAYER_DUCKING_HEIGHT:
+        frames = dash_frames
+        animation_speed = 12
+    elif player.bottom < GROUND_Y:
+        frames = jump_frames
+        animation_speed = 10
+    else:
+        frames = run_frames
+        animation_speed = 12
+
+    frame_index = int(animation_time * animation_speed) % len(frames)
+    frame = frames[frame_index]
+    visible_area = frame.get_bounding_rect()
+    visible_frame = frame.subsurface(visible_area).copy()
+    scale = 1.7
+    sprite = pygame.transform.scale(visible_frame, (
+        int(visible_frame.get_width()*scale),
+        int(visible_frame.get_height()*scale)
+    ))
+    sprite_rect = sprite.get_rect(midbottom=(player.centerx, player.bottom + 4))
+    screen.blit(sprite, sprite_rect)
 
     for obstacle in obstacles:
         pygame.draw.rect(screen, (220, 70, 60), obstacle)
