@@ -12,13 +12,15 @@ pygame.init()
 
 WIDTH, HEIGHT = 800, 450
 GROUND_Y = 390
+PLAYER_STANDING_HEIGHT = 55
+PLAYER_DUCKING_HEIGHT = 30
 
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption("Gesture Runner")
 clock = pygame.time.Clock()
 font = pygame.font.Font(None, 36)
 
-player = pygame.Rect(100, GROUND_Y - 55, 40, 55)
+player = pygame.Rect(100, GROUND_Y - PLAYER_STANDING_HEIGHT, 40, PLAYER_STANDING_HEIGHT)
 player_y = float(player.y)
 velocity_y = 0.0
 
@@ -100,7 +102,7 @@ while running:
 
         elif event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
             if game_over:
-                player = pygame.Rect(100, GROUND_Y - 55, 40, 55)
+                player = pygame.Rect(100, GROUND_Y - PLAYER_STANDING_HEIGHT, 40, PLAYER_STANDING_HEIGHT) 
                 player_y = float(player.y)
                 velocity_y = 0.0
                 obstacles.clear()
@@ -111,6 +113,19 @@ while running:
                 velocity_y = -650.0
 
     if not game_over:
+        keyboard_ducking = pygame.key.get_pressed()[pygame.K_DOWN]
+        gesture_ducking = current_gesture == "fist"
+
+        on_ground = player.bottom >= GROUND_Y and velocity_y == 0
+        wants_to_duck = (keyboard_ducking or gesture_ducking) and on_ground
+
+        new_height = (PLAYER_DUCKING_HEIGHT if wants_to_duck else PLAYER_STANDING_HEIGHT)
+
+        if player.height != new_height and on_ground:
+            player.height = new_height
+            player.bottom = GROUND_Y
+            player_y = float(player.y)
+
         velocity_y += 1700 * dt
         player_y += velocity_y * dt
         player.y = round(player_y)
@@ -122,7 +137,10 @@ while running:
 
         spawn_timer += dt
         if spawn_timer >= spawn_delay:
-            obstacles.append(pygame.Rect(WIDTH, GROUND_Y - 40, 30, 40))
+            if random.random() < 0.35:
+                obstacles.append(pygame.Rect(WIDTH, GROUND_Y - 55, 65, 18))
+            else:
+                obstacles.append(pygame.Rect(WIDTH, GROUND_Y - 40, 30, 40))
             spawn_timer = 0.0
             spawn_delay = random.uniform(1.0, 1.8)
 
