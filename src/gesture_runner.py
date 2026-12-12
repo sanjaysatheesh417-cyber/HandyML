@@ -20,6 +20,16 @@ PLAYER_STANDING_HEIGHT = 55
 PLAYER_DUCKING_HEIGHT = 30
 
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
+background_layers = []
+
+for number in range(1,5):
+    path = os.path.join(ASSETS_DIR, f"background{number}.png")
+    layer = pygame.image.load(path).convert_alpha()
+    layer = pygame.transform.scale(layer, (WIDTH, HEIGHT))
+    background_layers.append(layer)
+background_speeds = [5, 12, 24, 40]
+background_offsets = [0.0] * len(background_layers)
+
 sheet_path = os.path.join(ASSETS_DIR, "obstacle_sheet.png")
 obstacle_sheet = pygame.image.load(sheet_path).convert_alpha()
 
@@ -31,10 +41,19 @@ crate_img = crop_obstacle(40, 18, 50, 48)
 hay_img = crop_obstacle(188, 250, 70, 42)
 bush_img = crop_obstacle(350, 575, 100, 40)
 
-pygame.image.save(scarecrow_img, os.path.join(ASSETS_DIR, "_preview_scarecrow.png"))
-pygame.image.save(crate_img, os.path.join(ASSETS_DIR, "_preview_crate.png"))
-pygame.image.save(hay_img, os.path.join(ASSETS_DIR, "_preview_hay.png"))
-pygame.image.save(bush_img, os.path.join(ASSETS_DIR, "_preview_bush.png"))
+def make_obstacle(image, image_size, hitbox_size, center_x, bottom_y):
+    image = pygame.transform.scale(image, image_size)
+
+    draw_rect = image.get_rect(midbottom=(center_x, bottom_y))
+    hitbox = pygame.Rect(0, 0, *hitbox_size)
+    hitbox.midbottom = (center_x, bottom_y)
+
+    return {
+        "image": image,
+        "draw_rect": draw_rect,
+        "hitbox": hitbox
+    }
+
 
 pygame.display.set_caption("Gesture Runner")
 clock = pygame.time.Clock()
@@ -145,6 +164,11 @@ while running:
                 velocity_y = -650.0
 
     if not game_over:
+        for i, speed in enumerate(background_speeds):
+            background_offsets[i] = (
+                background_offsets[i] + speed * dt
+            ) % WIDTH
+
         keyboard_ducking = pygame.key.get_pressed()[pygame.K_DOWN]
         gesture_ducking = current_gesture == "fist"
 
@@ -170,23 +194,38 @@ while running:
         spawn_timer += dt
         if spawn_timer >= spawn_delay:
             if random.random() < 0.35:
-                obstacles.append(pygame.Rect(WIDTH, GROUND_Y - 55, 65, 18))
+                obstacle = make_obstacle(crate_img, (56, 56), (48,18), WIDTH, GROUND_Y - 38)
             else:
-                obstacles.append(pygame.Rect(WIDTH, GROUND_Y - 40, 30, 40))
+                image, image_size, hitbox_size = random.choice([
+                    (scarecrow_img, (60, 85), (40, 65)),
+                    (hay_img, (70, 42), (55, 30)),
+                    (bush_img, (75, 45), (58, 32))
+                ])
+
+                obstacle = make_obstacle(image, image_size, hitbox_size, WIDTH, GROUND_Y)
+                obstacle["draw_rect"].bottom += 6
+            obstacles.append(obstacle)
             spawn_timer = 0.0
             spawn_delay = random.uniform(1.0, 1.8)
 
         for obstacle in obstacles:
-            obstacle.x -= round(350 * dt)
+            obstacle["draw_rect"].x -= round(350 * dt)
+            obstacle["hitbox"].x -= round(350 * dt)
 
-        obstacles = [obstacle for obstacle in obstacles if obstacle.right > 0]
+        obstacles = [obstacle for obstacle in obstacles if obstacle["draw_rect"].right > 0]
 
-        if any(player.colliderect(obstacle) for obstacle in obstacles):
+        if any(player.colliderect(obstacle["hitbox"]) for obstacle in obstacles):
             game_over = True
         else:
             score += dt
 
-    screen.fill((235, 245, 255))
+    screen.fill((170, 220, 240))
+
+    for layer, offset in zip(background_layers, background_offsets):
+        x = -int(offset)
+        screen.blit(layer, (x, 0))
+        screen.blit(layer, (x + WIDTH, 0))
+
     pygame.draw.line(screen, (40, 40, 40), (0, GROUND_Y), (WIDTH, GROUND_Y), 3)
     if player.height == PLAYER_DUCKING_HEIGHT:
         frames = dash_frames
@@ -211,7 +250,7 @@ while running:
     screen.blit(sprite, sprite_rect)
 
     for obstacle in obstacles:
-        pygame.draw.rect(screen, (220, 70, 60), obstacle)
+        screen.blit(obstacle["image"], obstacle["draw_rect"])
 
     score_text = font.render(f"Score: {int(score)}", True, (20, 20, 20))
     screen.blit(score_text, (20,20))
