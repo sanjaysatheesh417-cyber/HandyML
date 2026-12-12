@@ -21,6 +21,7 @@ except (FileNotFoundError, ValueError):
 
 ASSETS_DIR = os.path.join(PROJECT_DIR, "assets")
 music_path = os.path.join(ASSETS_DIR, "background_music.ogg")
+SFX_DIR = os.path.join(ASSETS_DIR, "sfx")
 
 pygame.mixer.music.load(music_path)
 pygame.mixer.music.set_volume(0.3)
@@ -31,6 +32,14 @@ music_muted = False
 
 pygame.mixer.music.set_volume(music_volume)
 pygame.mixer.music.play(-1)
+
+jump_sfx = pygame.mixer.Sound(os.path.join(SFX_DIR, "jump.wav"))
+duck_sfx = pygame.mixer.Sound(os.path.join(SFX_DIR, "duck.wav"))
+hit_sfx = pygame.mixer.Sound(os.path.join(SFX_DIR, "hit.wav"))
+
+jump_sfx.set_volume(0.45)
+duck_sfx.set_volume(0.35)
+hit_sfx.set_volume(0.5)
 
 FRAME_WIDTH = 48
 FRAME_HEIGHT = 64
@@ -172,6 +181,7 @@ while running:
             and player.bottom >= GROUND_Y
         ):
             velocity_y = -650.0
+            jump_sfx.play()
 
         last_gesture = current_gesture
 
@@ -192,6 +202,7 @@ while running:
                 game_over = False
             elif not paused and player.bottom >= GROUND_Y:
                 velocity_y = -650.0
+                jump_sfx.play()
 
         elif event.type == pygame.KEYDOWN and event.key == pygame.K_m:
             music_muted = not music_muted
@@ -222,6 +233,9 @@ while running:
         new_height = (PLAYER_DUCKING_HEIGHT if wants_to_duck else PLAYER_STANDING_HEIGHT)
 
         if player.height != new_height and on_ground:
+            if new_height == PLAYER_DUCKING_HEIGHT:
+                duck_sfx.play()
+
             player.height = new_height
             player.bottom = GROUND_Y
             player_y = float(player.y)
@@ -260,6 +274,7 @@ while running:
 
         if any(player.colliderect(obstacle["hitbox"]) for obstacle in obstacles):
             game_over = True
+            hit_sfx.play()
         else:
             score += dt
             new_score = int(score)
@@ -323,7 +338,7 @@ while running:
         keys = font.render("SPACE: start/jump P: pause M: mute", True, (20, 20, 20))
         screen.blit(controls, controls.get_rect(center = (WIDTH//2, HEIGHT//2 + 75)))
         screen.blit(keys, keys.get_rect(center=(WIDTH//2, HEIGHT//2 + 115)))
-        
+
     elif game_over:
         message = font.render("Game over! Press SPACE to restart", True, (20, 20, 20))
         screen.blit(message, message.get_rect(center=(WIDTH//2, HEIGHT//2)))
