@@ -37,9 +37,13 @@ jump_sfx = pygame.mixer.Sound(os.path.join(SFX_DIR, "jump.wav"))
 duck_sfx = pygame.mixer.Sound(os.path.join(SFX_DIR, "duck.wav"))
 hit_sfx = pygame.mixer.Sound(os.path.join(SFX_DIR, "hit.wav"))
 
-jump_sfx.set_volume(0.45)
-duck_sfx.set_volume(0.35)
-hit_sfx.set_volume(0.5)
+jump_sfx_volume = 0.45
+duck_sfx_volume = 0.35
+hit_sfx_volume = 0.5
+
+jump_sfx.set_volume(jump_sfx_volume)
+duck_sfx.set_volume(duck_sfx_volume)
+hit_sfx.set_volume(hit_sfx_volume)
 
 FRAME_WIDTH = 48
 FRAME_HEIGHT = 64
@@ -208,6 +212,9 @@ while running:
             music_muted = not music_muted
             volume = 0.0 if music_muted else music_volume
             pygame.mixer.music.set_volume(volume)
+            jump_sfx.set_volume(0.0 if music_muted else jump_sfx_volume)
+            duck_sfx.set_volume(0.0 if music_muted else duck_sfx_volume)
+            hit_sfx.set_volume(0.0 if music_muted else hit_sfx_volume)
 
         elif event.type == pygame.KEYDOWN and event.key == pygame.K_p:
             if game_started and not game_over:
