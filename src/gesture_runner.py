@@ -20,6 +20,11 @@ PLAYER_STANDING_HEIGHT = 55
 PLAYER_DUCKING_HEIGHT = 30
 
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
+platform_img = pygame.image.load(os.path.join(ASSETS_DIR, "grass_platform.png")).convert()
+platform_img.set_colorkey((255, 255, 255))
+platform_img = platform_img.subsurface(
+    pygame.Rect(0, 4, platform_img.get_width(), platform_img.get_height() - 4).copy()
+)
 background_layers = []
 
 for number in range(1,5):
@@ -226,7 +231,9 @@ while running:
         screen.blit(layer, (x, 0))
         screen.blit(layer, (x + WIDTH, 0))
 
-    pygame.draw.line(screen, (40, 40, 40), (0, GROUND_Y), (WIDTH, GROUND_Y), 3)
+    for x in range(0, WIDTH, platform_img.get_width()):
+        screen.blit(platform_img, (x, GROUND_Y))
+
     if player.height == PLAYER_DUCKING_HEIGHT:
         frames = dash_frames
         animation_speed = 12
