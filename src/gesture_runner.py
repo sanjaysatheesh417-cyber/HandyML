@@ -11,6 +11,14 @@ from features import normalize_features
 pygame.init()
 
 PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BEST_SCORE_FILE = os.path.join(PROJECT_DIR, "best_score.txt")
+
+try:
+    with open(BEST_SCORE_FILE, "r") as file:
+        best_score = int(file.read().strip() or "0")
+except (FileNotFoundError, ValueError):
+    best_score = 0
+
 ASSETS_DIR = os.path.join(PROJECT_DIR, "assets")
 FRAME_WIDTH = 48
 FRAME_HEIGHT = 64
@@ -63,6 +71,7 @@ def make_obstacle(image, image_size, hitbox_size, center_x, bottom_y):
 pygame.display.set_caption("Gesture Runner")
 clock = pygame.time.Clock()
 font = pygame.font.Font(None, 36)
+title_font = pygame.font.Font(None, 64)
 
 player = pygame.Rect(100, GROUND_Y - PLAYER_STANDING_HEIGHT, 40, PLAYER_STANDING_HEIGHT)
 player_y = float(player.y)
@@ -72,6 +81,7 @@ obstacles = []
 spawn_timer = 0.0
 spawn_delay = 1.3
 score = 0.0
+game_started = False
 game_over = False
 
 def load_sprite_strip(filename):
@@ -145,7 +155,7 @@ while running:
 
     if current_gesture != last_gesture:
         if (
-            current_gesture == "thumbs_up" and not game_over 
+            current_gesture == "thumbs_up" and game_started and not game_over 
             and player.bottom >= GROUND_Y
         ):
             velocity_y = -650.0
@@ -157,7 +167,9 @@ while running:
             running = False
 
         elif event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
-            if game_over:
+            if not game_started:
+                game_started = True
+            elif game_over:
                 player = pygame.Rect(100, GROUND_Y - PLAYER_STANDING_HEIGHT, 40, PLAYER_STANDING_HEIGHT) 
                 player_y = float(player.y)
                 velocity_y = 0.0
@@ -168,7 +180,7 @@ while running:
             elif player.bottom >= GROUND_Y:
                 velocity_y = -650.0
 
-    if not game_over:
+    if game_started and not game_over:
         for i, speed in enumerate(background_speeds):
             background_offsets[i] = (
                 background_offsets[i] + speed * dt
@@ -223,6 +235,12 @@ while running:
             game_over = True
         else:
             score += dt
+            new_score = int(score)
+
+            if new_score > best_score:
+                best_score = new_score
+                with open(BEST_SCORE_FILE, "w") as file:
+                    file.write(str(best_score))
 
     screen.fill((170, 220, 240))
 
@@ -265,9 +283,18 @@ while running:
     gesture_text = font.render(f"Gesture: {current_gesture}", True, (20, 20, 20))
     screen.blit(gesture_text, (20, 55))
 
-    if game_over:
+    best_text = font.render(f"Best: {best_score}", True, (20, 20, 20))
+    screen.blit(best_text, (20, 90))
+
+    if not game_started:
+        title = title_font.render("GESTURE RUNNER", True, (20, 20, 20))
+        prompt = font.render("Press SPACE to start", True, (20, 20, 20))
+
+        screen.blit(title, title.get_rect(center=(WIDTH//2, HEIGHT//2 - 30)))
+        screen.blit(prompt, prompt.get_rect(center=(WIDTH//2, HEIGHT//2 + 25)))
+    elif game_over:
         message = font.render("Game over! Press SPACE to restart", True, (20, 20, 20))
-        screen.blit(message, (180, 200))
+        screen.blit(message, message.get_rect(center=(WIDTH//2, HEIGHT//2)))
 
     pygame.display.flip()
 
