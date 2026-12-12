@@ -20,6 +20,18 @@ except (FileNotFoundError, ValueError):
     best_score = 0
 
 ASSETS_DIR = os.path.join(PROJECT_DIR, "assets")
+music_path = os.path.join(ASSETS_DIR, "background_music.ogg")
+
+pygame.mixer.music.load(music_path)
+pygame.mixer.music.set_volume(0.3)
+pygame.mixer.music.play(-1)
+
+music_volume = 0.3
+music_muted = False
+
+pygame.mixer.music.set_volume(music_volume)
+pygame.mixer.music.play(-1)
+
 FRAME_WIDTH = 48
 FRAME_HEIGHT = 64
 WIDTH, HEIGHT = 800, 450
@@ -83,6 +95,7 @@ spawn_delay = 1.3
 score = 0.0
 game_started = False
 game_over = False
+paused = False
 
 def load_sprite_strip(filename):
     path = os.path.join(ASSETS_DIR, filename)
@@ -177,10 +190,24 @@ while running:
                 spawn_timer = 0.0
                 score = 0.0
                 game_over = False
-            elif player.bottom >= GROUND_Y:
+            elif not paused and player.bottom >= GROUND_Y:
                 velocity_y = -650.0
 
-    if game_started and not game_over:
+        elif event.type == pygame.KEYDOWN and event.key == pygame.K_m:
+            music_muted = not music_muted
+            volume = 0.0 if music_muted else music_volume
+            pygame.mixer.music.set_volume(volume)
+
+        elif event.type == pygame.KEYDOWN and event.key == pygame.K_p:
+            if game_started and not game_over:
+                paused = not paused
+
+                if paused:
+                    pygame.mixer.music.pause()
+                else:
+                    pygame.mixer.music.unpause()
+
+    if game_started and not game_over and not paused:
         for i, speed in enumerate(background_speeds):
             background_offsets[i] = (
                 background_offsets[i] + speed * dt
@@ -289,12 +316,20 @@ while running:
     if not game_started:
         title = title_font.render("GESTURE RUNNER", True, (20, 20, 20))
         prompt = font.render("Press SPACE to start", True, (20, 20, 20))
-
         screen.blit(title, title.get_rect(center=(WIDTH//2, HEIGHT//2 - 30)))
         screen.blit(prompt, prompt.get_rect(center=(WIDTH//2, HEIGHT//2 + 25)))
+
+        controls = font.render("Thumb-up: jump    Fist: duck", True, (20, 20, 20))
+        keys = font.render("SPACE: start/jump P: pause M: mute", True, (20, 20, 20))
+        screen.blit(controls, controls.get_rect(center = (WIDTH//2, HEIGHT//2 + 75)))
+        screen.blit(keys, keys.get_rect(center=(WIDTH//2, HEIGHT//2 + 115)))
+        
     elif game_over:
         message = font.render("Game over! Press SPACE to restart", True, (20, 20, 20))
         screen.blit(message, message.get_rect(center=(WIDTH//2, HEIGHT//2)))
+    elif paused:
+        message = font.render("Paused - press P to resume", True, (20, 20, 20))
+        screen.blit(message, message.get_rect(center = (WIDTH//2, HEIGHT//2)))
 
     pygame.display.flip()
 
