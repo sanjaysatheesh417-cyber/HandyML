@@ -7,10 +7,15 @@ import os
 import joblib
 from collections import Counter, deque
 from features import normalize_features
+import sys
 
 pygame.init()
 
-PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if getattr(sys, "frozen", False):
+    PROJECT_DIR = sys._MEIPASS
+else:
+    PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 BEST_SCORE_FILE = os.path.join(PROJECT_DIR, "best_score.txt")
 
 try:

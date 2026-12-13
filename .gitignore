@@ -1,2 +1,13 @@
 .venv/
 .vscode/
+venv/
+__pycache__/
+*.py[cod]
+gesture-ai/
+
+/build/
+/dist/
+
+/assets/__preview__*.png
+
+/data/best_score.txt
