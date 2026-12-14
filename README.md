@@ -45,6 +45,17 @@ weighted avg       0.85      0.85      0.85       117
 # Assets and Sprites
 [ITCH.IO](https://itch.io/game-assets/free/genre-platformer)
 
+# A few additional guidance to test the game:
+1. make sure the lighting is good
+2. since there is an additonal gesture for "open palm" apart from the two actions "fist" for duck and "thumbs up" for jump, if you hold the open palm and check it detects it while the player is running and change the gesture to fist or thumbs up from open palm it will give you better results.
+
+# Controls
+- SPACE to start or restart
+- P to pause
+- M to mute background music and SFX
+- DOWN ARROW/fist gesture to duck
+- SPACE/thumbs up gesture to jump
+
 # A Few Snaps!!
 ![start menu](public/Screenshot%202026-12-14%20220030.png)
 ![jump action](public/Screenshot%202026-12-14%20220353.png)
