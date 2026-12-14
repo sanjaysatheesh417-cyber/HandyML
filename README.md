@@ -16,7 +16,7 @@ you can control the character moves, "jump" using "thumbs up", "duck" using "fis
 # How It Was Made
 I usually make standard CRUD apps but i wanted to get into ML for a change, so i got influence from a project i saw on the internet and started making a hand gesture recognition model, i collected my own samples using my hands with opencv and mediapipe and trained a model to recognize thumbs up, open palm and fist. Then when i wanted to do something with it, I discovered that i can control game controls, so it was my first time making an game too. So I made a simple runner game using pygame ,added sprites from itch.io and mapped the gestures to two controls duck and jump. The main issue for me was cropping sprites from sprite sheets ,even the ML part didnt take much time. searching suitable sprites for my game, cropping them right, aligning them and adding music and SFX certainly took time.
 
-I used around 580 of my own hand gesture samples and trained the model,/
+I used around 580 of my own hand gesture samples and trained the model,\
 model data:
 ```
 Samples loaded: 581
@@ -45,3 +45,11 @@ weighted avg       0.85      0.85      0.85       117
 # Assets and Sprites
 [ITCH.IO](https://itch.io/game-assets/free/genre-platformer)
 
+# A Few Snaps!!
+![start menu](public/Screenshot%202026-12-14%20220030.png)
+![jump action](public/Screenshot%202026-12-14%20220353.png)
+![duck action](public/Screenshot%202026-12-14%20220410.png)
+![restart menu](public/Screenshot%202026-12-14%20220107.png)
+
+# AI Disclosure
+I used Codex to learn how to train and build a ML model for hand gesture, how to build a pygame and how to connect my gesture logic to it. I used it only for learning and debugging errors when training the model or testing the game.
