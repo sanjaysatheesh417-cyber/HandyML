@@ -40,7 +40,7 @@ weighted avg       0.85      0.85      0.85       117
 2. Open the extracted GestureRunner folder.
 3. Double-click GestureRunner.exe and make sure the _internal folder is beside it.
 4. Allow camera access if windows asks for it, and make sure your camera is not being used by another app.
-5. Follow the on-screen controls. Use the keyboard fallback if you prefer or the camera isnt available.
+5. Follow the on-screen controls. Use the keyboard fallback if you prefer or the camera is not available.
 
 # Assets and Sprites
 [ITCH.IO](https://itch.io/game-assets/free/genre-platformer)
