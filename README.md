@@ -63,4 +63,4 @@ weighted avg       0.85      0.85      0.85       117
 ![restart menu](public/Screenshot%202026-12-14%20220107.png)
 
 # AI Disclosure
-I used Codex to learn how to train and build a ML model for hand gesture, how to build a game using pygame and how to connect my gesture logic to it. I used it only for learning and debugging errors when training the model or testing the game.
+I used Codex to learn how to collect data, train and build a ML model for hand gesture, how to build a game using pygame and how to connect my gesture logic to it. I used it for learning and debugging errors when training the model or testing the game. i used it to help me crop sprites from sprite sheets, fix errors, find development environment and library version conflicts, etc. i also used to fix errors when packaging my application using pyinstaller.
